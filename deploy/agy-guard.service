@@ -1,0 +1,35 @@
+# systemd user unit template for Antigravity Guard (Rust edition).
+# Install to ~/.config/systemd/user/agy-guard.service
+# Create ~/.config/agy-guard/admin.token (chmod 0600) first.
+# Enable with: systemctl --user enable --now agy-guard.service
+
+[Unit]
+Description=Antigravity Guard host health and SSD wear monitor
+After=network.target
+
+[Service]
+Type=simple
+Environment=AGY_GUARD_ENV=production
+ExecStart=%h/.local/bin/agy-guard serve \
+  --host 127.0.0.1 \
+  --port 8765 \
+  --web-dir %h/.local/share/agy-guard/dist \
+  --db %h/.local/share/agy-guard/agy-guard.db \
+  --token-file %h/.config/agy-guard/admin.token \
+  --require-token
+Restart=on-failure
+RestartSec=5
+Nice=5
+IOSchedulingClass=idle
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+# Leading '-' skips missing directories on first boot. Note that ReadOnlyPaths
+# on %h/.gemini blocks UI quarantine moves unless you move %h/.gemini to ReadWritePaths.
+ReadWritePaths=-%h/.local/share/agy-guard
+ReadOnlyPaths=-%h/.gemini -%h/.config/agy-guard
+MemoryMax=256M
+CPUQuota=15%
+
+[Install]
+WantedBy=default.target

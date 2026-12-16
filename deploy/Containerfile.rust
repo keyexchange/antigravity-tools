@@ -1,0 +1,31 @@
+# Antigravity Guard — Rust + Vanilla TS Multi-Stage Container (v1.2.0)
+# Author: Professor Ash (ash@keyexchange.org)
+
+FROM docker.io/library/rust:1.99.1-trixie AS builder
+WORKDIR /src
+COPY rust/Cargo.toml rust/Cargo.lock /src/
+COPY rust/crates /src/crates
+RUN cargo build --release --locked --bin agy-guard
+
+FROM docker.io/library/debian:trixie-slim
+ENV AGY_GUARD_ENV=production
+
+RUN groupadd --system agyguard \
+ && useradd --system --gid agyguard --home-dir /data --create-home agyguard \
+ && mkdir -p /app/dist /data \
+ && chown -R agyguard:agyguard /app /data
+
+COPY --from=builder /src/target/release/agy-guard /usr/local/bin/agy-guard
+COPY rust/dist /app/dist
+COPY VERSION LICENSE NOTICE /app/
+
+USER agyguard
+WORKDIR /app
+EXPOSE 8765
+VOLUME ["/data"]
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8765 && printf 'GET /healthz HTTP/1.0\\r\\nHost: 127.0.0.1\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q '200'"]
+
+ENTRYPOINT ["/usr/local/bin/agy-guard"]
+CMD ["serve", "--host", "127.0.0.1", "--port", "8765", "--web-dir", "/app/dist", "--db", "/data/agy-guard.db", "--require-token"]

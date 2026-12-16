@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 370" width="960" height="370" role="img" aria-labelledby="title desc">
+  <title id="title">Measured Storage Write-Amplification Benchmark (300 samples, batch 60)</title>
+  <desc id="desc">Horizontal bar chart comparing estimated bytes written across naive 32 KiB full-sync SQLite, naive JSON full-file rewrite, and coalesced 4 KiB STRICT SQLite for Python (macOS arm64) and Rust (Linux aarch64).</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1017"/>
+      <stop offset="100%" stop-color="#111824"/>
+    </linearGradient>
+    <linearGradient id="barRed" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#fb7185"/>
+    </linearGradient>
+    <linearGradient id="barAmber" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="barGreen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <style>
+      .t { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .h1 { font-size: 17px; font-weight: 700; fill: #f1f5f9; }
+      .sub { font-size: 12px; fill: #94a3b8; }
+      .grp { font-size: 12.5px; font-weight: 700; fill: #38bdf8; }
+      .grp-rs { font-size: 12.5px; font-weight: 700; fill: #fbbf24; }
+      .row { font-size: 12px; fill: #cbd5e1; }
+      .val { font-size: 11.5px; font-weight: 600; fill: #f8fafc; }
+      .val-ok { font-size: 11.5px; font-weight: 700; fill: #34d399; }
+      .foot { font-size: 10.5px; fill: #64748b; }
+      .bar { transform-box: fill-box; transform-origin: left center; animation: grow 1.1s cubic-bezier(0.2,0.8,0.2,1) both; }
+      .d1 { animation-delay: 0.08s; }
+      .d2 { animation-delay: 0.18s; }
+      .d3 { animation-delay: 0.28s; }
+      .d4 { animation-delay: 0.38s; }
+      .d5 { animation-delay: 0.48s; }
+      @keyframes grow { from { transform: scaleX(0.02); opacity: 0.4; } to { transform: scaleX(1); opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .bar { animation: none; } }
+    </style>
+  </defs>
+
+  <rect width="960" height="370" rx="14" fill="url(#bg)" stroke="#1e293b" stroke-width="1"/>
+
+  <text x="28" y="38" class="t h1">Measured Storage Write Amplification — bench-storage (300 samples, batch 60)</text>
+  <text x="28" y="57" class="t sub">Linear scale (max 30 MB). Coalesced 4 KiB STRICT SQLite writes 537×–658× fewer bytes than per-sample 32 KiB FULL-sync SQLite.</text>
+
+  <!-- Vertical gridlines across x=275..735 (width 460 = 30,000,000 B) -->
+  <g stroke="#1e293b" stroke-width="1" stroke-dasharray="3 4">
+    <line x1="275" y1="104" x2="275" y2="318"/>
+    <line x1="428" y1="104" x2="428" y2="318"/>
+    <line x1="582" y1="104" x2="582" y2="318"/>
+    <line x1="735" y1="104" x2="735" y2="318"/>
+  </g>
+  <text x="275" y="332" text-anchor="middle" class="mono foot">0 MB</text>
+  <text x="428" y="332" text-anchor="middle" class="mono foot">10 MB</text>
+  <text x="582" y="332" text-anchor="middle" class="mono foot">20 MB</text>
+  <text x="735" y="332" text-anchor="middle" class="mono foot">30 MB</text>
+
+  <!-- Python group (macOS arm64, SQLite 3.50.4; identical byte counts on Linux Alpine 3.24) -->
+  <text x="28" y="96" class="t grp">Python edition (macOS arm64 · SQLite 3.50.4)</text>
+
+  <!-- 19,904,704 / 30,000,000 * 460 = 305.2 px -->
+  <text x="263" y="122" text-anchor="end" class="t row">SQLite 32 KiB · FULL · 300 tx</text>
+  <rect x="275" y="107" width="460" height="22" rx="5" fill="#0f172a"/>
+  <rect x="275" y="107" width="305" height="22" rx="5" fill="url(#barRed)" class="bar"/>
+  <text x="747" y="122" class="mono val">19,904,704 B  (537.04×)</text>
+
+  <!-- 6,772,800 / 30,000,000 * 460 = 103.8 px -->
+  <text x="263" y="152" text-anchor="end" class="t row">JSON full-file rewrite · 300 tx</text>
+  <rect x="275" y="137" width="460" height="22" rx="5" fill="#0f172a"/>
+  <rect x="275" y="137" width="104" height="22" rx="5" fill="url(#barAmber)" class="bar d1"/>
+  <text x="747" y="152" class="mono val">6,772,800 B   (182.73×)</text>
+
+  <!-- 37,064 / 30,000,000 * 460 = 0.57 px (drawn as 3 px hairline marker for visibility) -->
+  <text x="263" y="182" text-anchor="end" class="t row">Coalesced 4 KiB STRICT · 5 tx</text>
+  <rect x="275" y="167" width="460" height="22" rx="5" fill="#0f172a"/>
+  <rect x="275" y="167" width="3" height="22" rx="1.5" fill="url(#barGreen)" class="bar d2"/>
+  <text x="286" y="182" class="mono foot">0.12% of scale · 1.65 ms (0.81 ms Linux)</text>
+  <text x="747" y="182" class="mono val-ok">37,064 B      (1.00×)</text>
+
+  <!-- Divider -->
+  <line x1="28" y1="201" x2="932" y2="201" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- Rust group (Linux aarch64, bundled SQLite) -->
+  <text x="28" y="222" class="t grp-rs">Rust edition (Linux aarch64 · bundled SQLite)</text>
+
+  <!-- 29,807,864 / 30,000,000 * 460 = 457.1 px -->
+  <text x="263" y="248" text-anchor="end" class="t row">SQLite 32 KiB · FULL · 300 tx</text>
+  <rect x="275" y="233" width="460" height="22" rx="5" fill="#0f172a"/>
+  <rect x="275" y="233" width="457" height="22" rx="5" fill="url(#barRed)" class="bar d3"/>
+  <text x="747" y="248" class="mono val">29,807,864 B  (658.30×)</text>
+
+  <!-- 7,997,068 / 30,000,000 * 460 = 122.6 px -->
+  <text x="263" y="278" text-anchor="end" class="t row">JSON full-file rewrite · 300 tx</text>
+  <rect x="275" y="263" width="460" height="22" rx="5" fill="#0f172a"/>
+  <rect x="275" y="263" width="123" height="22" rx="5" fill="url(#barAmber)" class="bar d4"/>
+  <text x="747" y="278" class="mono val">7,997,068 B   (176.61×)</text>
+
+  <!-- 45,280 / 30,000,000 * 460 = 0.69 px (drawn as 3 px hairline marker for visibility) -->
+  <text x="263" y="308" text-anchor="end" class="t row">Coalesced 4 KiB STRICT · 5 tx</text>
+  <rect x="275" y="293" width="460" height="22" rx="5" fill="#0f172a"/>
+  <rect x="275" y="293" width="3" height="22" rx="1.5" fill="url(#barGreen)" class="bar d5"/>
+  <text x="286" y="308" class="mono foot">0.15% of scale · 0.64 ms</text>
+  <text x="747" y="308" class="mono val-ok">45,280 B      (1.00×)</text>
+
+  <text x="28" y="355" class="t foot">Source: agy-guard bench-storage --samples 300 --json (v1.0.0). Coalesced bars use a 3 px minimum marker for visibility; exact byte counts are printed at right.</text>
+</svg>

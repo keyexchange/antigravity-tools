@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  macOS user LaunchAgent template for Antigravity Guard (Python edition).
+  Replace /path/to/antigravity-tools and /Users/YOU before installing into
+  ~/Library/LaunchAgents/com.antigravity-guard.agent.plist, and create
+  ~/.config/agy-guard/admin.token with mode 0600.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.antigravity-guard.agent</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/env</string>
+    <string>python3</string>
+    <string>-B</string>
+    <string>-m</string>
+    <string>agy_guard</string>
+    <string>serve</string>
+    <string>--host</string>
+    <string>127.0.0.1</string>
+    <string>--port</string>
+    <string>8765</string>
+    <string>--db</string>
+    <string>/Users/YOU/Library/Application Support/agy-guard/agy-guard.db</string>
+    <string>--token-file</string>
+    <string>/Users/YOU/.config/agy-guard/admin.token</string>
+    <string>--require-token</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/path/to/antigravity-tools/python</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    <key>PYTHONDONTWRITEBYTECODE</key>
+    <string>1</string>
+    <key>AGY_GUARD_ENV</key>
+    <string>production</string>
+  </dict>
+  <key>Umask</key>
+  <integer>63</integer>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>LowPriorityIO</key>
+  <true/>
+  <key>Nice</key>
+  <integer>5</integer>
+  <key>StandardOutPath</key>
+  <string>/Users/YOU/Library/Logs/agy-guard.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/YOU/Library/Logs/agy-guard.err.log</string>
+</dict>
+</plist>

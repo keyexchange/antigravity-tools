@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0.0",
+  "updated_utc": "2026-12-15T00:00:00Z",
+  "advisories": [
+    {
+      "id": "AGY-ADV-2026-001",
+      "title": "Background task log full-file rewrite (O_TRUNC)",
+      "severity": "critical",
+      "category": "ssd_wear",
+      "summary": "Affected releases truncated and rewrote background task-*.log files from byte zero on each progress tick instead of appending new output, producing quadratic disk writes on verbose or long-running tasks.",
+      "components": [
+        {
+          "component": "antigravity_desktop",
+          "display_name": "Antigravity Desktop",
+          "fixed_version": "2.40.1",
+          "affected_max_inclusive": "2.40.0"
+        },
+        {
+          "component": "language_server",
+          "display_name": "Antigravity Language Server",
+          "fixed_version": "2.40.1",
+          "affected_max_inclusive": "2.40.0"
+        },
+        {
+          "component": "agy_cli",
+          "display_name": "Antigravity CLI (agy)",
+          "fixed_version": "1.5.31",
+          "affected_max_inclusive": "1.5.30"
+        },
+        {
+          "component": "vscode_extension",
+          "display_name": "Antigravity VS Code Extension",
+          "fixed_version": null,
+          "affected_max_inclusive": "1.13.0"
+        }
+      ],
+      "remediation": "Upgrade Antigravity Desktop to 2.40.1 or newer and agy CLI to 1.5.31 or newer, then restart any older running language server or agy process still loaded in memory. Cap verbose background command output and stop finished daemons.",
+      "references": [
+        "https://github.com/google-antigravity/antigravity-cli/issues/1641",
+        "https://github.com/google-antigravity/antigravity-cli/issues/2579",
+        "https://antigravity.google/docs/changelog/?tab=cli#rel-cli-1.5.31"
+      ]
+    },
+    {
+      "id": "AGY-ADV-2026-002",
+      "title": "SQLite 32 KiB page size and WAL write amplification",
+      "severity": "warning",
+      "category": "ssd_wear",
+      "summary": "Conversation SQLite databases created with a 32 KiB page size and full-row streaming upserts can generate large write-ahead log churn and dead freelist pages relative to stored conversation bytes.",
+      "components": [
+        {
+          "component": "antigravity_desktop",
+          "display_name": "Antigravity Desktop",
+          "fixed_version": "2.40.1",
+          "affected_max_inclusive": "2.40.0"
+        },
+        {
+          "component": "language_server",
+          "display_name": "Antigravity Language Server",
+          "fixed_version": "2.40.1",
+          "affected_max_inclusive": "2.40.0"
+        }
+      ],
+      "remediation": "Upgrade to 2.40.1 or newer to stop redundant index-page rewrites, restart stale running daemons, and monitor existing 32 KiB-page databases for high WAL-to-database ratios and freelist bloat.",
+      "references": [
+        "https://github.com/google-antigravity/antigravity-cli/issues/1486"
+      ]
+    },
+    {
+      "id": "AGY-ADV-2026-003",
+      "title": "Stale pre-update binary remaining active in memory",
+      "severity": "warning",
+      "category": "daemon_hygiene",
+      "summary": "After an automatic update replaces the agy binary on disk, previously started sessions keep executing the older unpatched binary in memory until restarted, even though the CLI reports the newer version.",
+      "components": [
+        {
+          "component": "agy_cli",
+          "display_name": "Antigravity CLI (agy)",
+          "fixed_version": null,
+          "affected_max_inclusive": null
+        },
+        {
+          "component": "language_server",
+          "display_name": "Antigravity Language Server",
+          "fixed_version": null,
+          "affected_max_inclusive": null
+        }
+      ],
+      "remediation": "Compare each live daemon version and start time against the installed binary on disk. Gracefully restart sessions still running an older version once active tasks finish.",
+      "references": [
+        "https://github.com/google-antigravity/antigravity-cli/issues/2579"
+      ]
+    },
+    {
+      "id": "AGY-ADV-2026-004",
+      "title": "Idle summary database and annotation churn",
+      "severity": "info",
+      "category": "idle_churn",
+      "summary": "Repeated updates to conversation summary databases, protobuf snapshots, and annotation files while no agent task is running can add background disk writes and correlate with unexpected idle quota drops when a large backlog of unannotated conversations exists.",
+      "components": [
+        {
+          "component": "antigravity_desktop",
+          "display_name": "Antigravity Desktop",
+          "fixed_version": null,
+          "affected_max_inclusive": null
+        }
+      ],
+      "remediation": "Monitor the unannotated conversation backlog, summary WAL modification cadence, and optional local quota cache deltas while idle. Archive unused historical profiles outside the active data directory.",
+      "references": [
+        "https://discuss.ai.google.dev/t/bug-gemini-quota-draining-while-idle-correlated-with-conversation-summaries-db-and-annotation-updates/214274"
+      ]
+    }
+  ],
+  "nominal_tbw_presets": [
+    { "label": "256 GB TLC (nominal reference)", "capacity_gb": 256, "rated_tbw": 150 },
+    { "label": "512 GB TLC (nominal reference)", "capacity_gb": 512, "rated_tbw": 300 },
+    { "label": "1 TB TLC (nominal reference)", "capacity_gb": 1000, "rated_tbw": 600 },
+    { "label": "2 TB TLC (nominal reference)", "capacity_gb": 2000, "rated_tbw": 1200 },
+    { "label": "4 TB TLC (nominal reference)", "capacity_gb": 4000, "rated_tbw": 2400 },
+    { "label": "8 TB TLC (nominal reference)", "capacity_gb": 8000, "rated_tbw": 4800 }
+  ]
+}

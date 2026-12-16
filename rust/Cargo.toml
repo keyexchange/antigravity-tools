@@ -1,0 +1,70 @@
+# Antigravity Guard — Rust Edition (agy-guard-rs)
+# Author: Professor Ash (ash@keyexchange.org)
+# License: Apache-2.0
+
+[workspace]
+resolver = "2"
+members = [
+    "crates/agy-guard-darwin",
+    "crates/agy-guard-sys",
+    "crates/agy-guard-core",
+    "crates/agy-guard-store",
+    "crates/agy-guard-server",
+    "crates/agy-guard-cli",
+]
+
+[workspace.package]
+version = "1.2.0"
+edition = "2021"
+license = "Apache-2.0"
+rust-version = "1.98"
+authors = ["Professor Ash <ash@keyexchange.org>"]
+repository = "https://github.com/amozano/antigravity-tools"
+
+[workspace.dependencies]
+agy-guard-darwin = { path = "crates/agy-guard-darwin", version = "1.2.0" }
+agy-guard-sys = { path = "crates/agy-guard-sys", version = "1.2.0" }
+agy-guard-core = { path = "crates/agy-guard-core", version = "1.2.0" }
+agy-guard-store = { path = "crates/agy-guard-store", version = "1.2.0" }
+agy-guard-server = { path = "crates/agy-guard-server", version = "1.2.0" }
+
+axum = { version = "0.8", default-features = true }
+base64 = "0.22"
+bytes = "1"
+clap = { version = "4", features = ["derive", "env"] }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+hex = "0.4"
+http = "1"
+http-body-util = "0.1"
+hyper = { version = "1", features = ["http1", "http2", "server"] }
+hyper-util = { version = "0.1", features = ["tokio", "server-auto", "http1", "http2", "service"] }
+libc = "0.2"
+rand = "0.8"
+rusqlite = { version = "0.44", features = ["bundled", "modern_sqlite"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-pki-types = { version = "1", features = ["std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+subtle = "2"
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "signal", "io-util"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+tower = { version = "0.5", features = ["util"] }
+tower-service = "0.3"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.test]
+debug = "line-tables-only"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = "symbols"

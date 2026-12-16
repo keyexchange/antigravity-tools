@@ -1,0 +1,42 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.venv/
+venv/
+python/build/
+python/dist/
+
+# Rust
+rust/target/
+rust/crates/*/target/
+*.profraw
+*.profdata
+
+# Node / TypeScript
+node_modules/
+npm-debug.log*
+web/coverage/
+
+# Runtime data & local secrets (never commit)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.token
+.env
+.env.*
+var/

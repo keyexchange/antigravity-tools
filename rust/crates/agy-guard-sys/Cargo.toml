@@ -1,0 +1,11 @@
+[package]
+name = "agy-guard-sys"
+description = "Minimal POSIX process-control and filesystem-usage wrappers for Antigravity Guard"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+
+[dependencies]
+libc.workspace = true

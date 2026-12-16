@@ -1,0 +1,14 @@
+Antigravity Guard (agy-guard)
+Copyright 2026 Professor Ash
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Author: Professor Ash (ash@keyexchange.org)
+
+This is not an officially supported Google product. "Antigravity" and "Gemini"
+are Google trademarks and product names, used here solely to identify the local
+software whose files and processes this tool inspects.
+
+The Python edition and Vanilla TypeScript web frontend use zero third-party
+runtime dependencies. The Rust edition uses open-source crates listed in
+rust/Cargo.toml and rust/Cargo.lock and checked with cargo-deny.

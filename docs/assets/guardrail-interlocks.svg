@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 210" width="1080" height="210" role="img" aria-label="Six-gate safety interlock pipeline for process actions and file remediation">
+  <defs>
+    <style>
+      .title { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #F8FAFC; }
+      .sub { font: 400 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #94A3B8; }
+      .n { font: 700 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #38BDF8; }
+      .n-ok { font: 700 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #10B981; }
+      .h { font: 700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #F1F5F9; }
+      .b { font: 400 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #94A3B8; }
+      .gate { fill: #101826; stroke: #334155; stroke-width: 1.2; }
+      .gate-ok { fill: #0C2219; stroke: #10B981; stroke-width: 1.4; }
+      .wire { fill: none; stroke: #38BDF8; stroke-width: 2; stroke-dasharray: 5 7; animation: go 1.6s linear infinite; }
+      @keyframes go { to { stroke-dashoffset: -24; } }
+      @media (prefers-reduced-motion: reduce) { .wire { animation: none; } }
+    </style>
+  </defs>
+  <rect width="1080" height="210" rx="16" fill="#090D14" stroke="#1E293B"/>
+  <text class="title" x="28" y="34">Fail-Closed Safety Interlock Pipeline</text>
+  <text class="sub" x="1052" y="34" text-anchor="end">Any failed gate rejects with HTTP 403 and writes a denied audit entry</text>
+
+  <g transform="translate(28, 62)">
+    <rect class="gate" width="150" height="114" rx="10"/>
+    <text class="n" x="14" y="26">GATE 1</text>
+    <text class="h" x="14" y="48">Auth &amp; RBAC</text>
+    <text class="b" x="14" y="70">admin role only</text>
+    <text class="b" x="14" y="86">X-CSRF-Token</text>
+    <text class="b" x="14" y="102">Host + Origin</text>
+  </g>
+  <g transform="translate(202, 62)">
+    <rect class="gate" width="150" height="114" rx="10"/>
+    <text class="n" x="14" y="26">GATE 2</text>
+    <text class="h" x="14" y="48">Identity Check</text>
+    <text class="b" x="14" y="70">Block PID 0, 1</text>
+    <text class="b" x="14" y="86">Block self/parent</text>
+    <text class="b" x="14" y="102">Same UID only</text>
+  </g>
+  <g transform="translate(376, 62)">
+    <rect class="gate" width="150" height="114" rx="10"/>
+    <text class="n" x="14" y="26">GATE 3</text>
+    <text class="h" x="14" y="48">Protected List</text>
+    <text class="b" x="14" y="70">launchd, systemd</text>
+    <text class="b" x="14" y="86">WindowServer, sshd</text>
+    <text class="b" x="14" y="102">User allow-list</text>
+  </g>
+  <g transform="translate(550, 62)">
+    <rect class="gate" width="150" height="114" rx="10"/>
+    <text class="n" x="14" y="26">GATE 4</text>
+    <text class="h" x="14" y="48">Path &amp; Activity</text>
+    <text class="b" x="14" y="70">realpath in root</text>
+    <text class="b" x="14" y="86">No hot log (&lt;60s)</text>
+    <text class="b" x="14" y="102">No live hub PID</text>
+  </g>
+  <g transform="translate(724, 62)">
+    <rect class="gate" width="150" height="114" rx="10"/>
+    <text class="n" x="14" y="26">GATE 5</text>
+    <text class="h" x="14" y="48">Dry-Run / Backup</text>
+    <text class="b" x="14" y="70">dry_run default</text>
+    <text class="b" x="14" y="86">Gzip quarantine</text>
+    <text class="b" x="14" y="102">Cooldown check</text>
+  </g>
+  <g transform="translate(898, 62)">
+    <rect class="gate-ok" width="154" height="114" rx="10"/>
+    <text class="n-ok" x="14" y="26">GATE 6</text>
+    <text class="h" x="14" y="48">Execute &amp; Seal</text>
+    <text class="b" x="14" y="70">Graceful action</text>
+    <text class="b" x="14" y="86">SHA-256 receipt</text>
+    <text class="b" x="14" y="102">Chained audit_log</text>
+  </g>
+
+  <path class="wire" d="M178 119 H202 M352 119 H376 M526 119 H550 M700 119 H724 M874 119 H898"/>
+</svg>

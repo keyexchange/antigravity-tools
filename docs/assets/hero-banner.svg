@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Antigravity Guard — SSD wear, memory, CPU, and agent safety monitor">
+  <defs>
+    <linearGradient id="hb-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070A10"/>
+      <stop offset="55%" stop-color="#0C1320"/>
+      <stop offset="100%" stop-color="#091019"/>
+    </linearGradient>
+    <radialGradient id="hb-cyan" cx="82%" cy="35%" r="48%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="hb-teal" cx="18%" cy="85%" r="45%">
+      <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#2DD4BF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hb-acc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#2DD4BF"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <pattern id="hb-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E293B" stroke-opacity="0.35" stroke-width="1"/>
+    </pattern>
+    <style>
+      .t-title { font: 700 44px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #F8FAFC; letter-spacing: -0.8px; }
+      .t-sub { font: 400 18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #94A3B8; }
+      .t-pill { font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #E2E8F0; }
+      .t-lbl { font: 500 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #64748B; }
+      .t-node { font: 600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #CBD5E1; }
+      .wave { stroke-dasharray: 28 84; stroke-dashoffset: 0; animation: draw 2.6s linear infinite; }
+      .orbit { transform-origin: 960px 160px; animation: rot 28s linear infinite; }
+      .arc { stroke-dasharray: 280 400; animation: sweep 5s ease-in-out infinite alternate; }
+      .beacon { animation: glow 2.4s ease-in-out infinite; }
+      @keyframes draw { to { stroke-dashoffset: -112; } }
+      @keyframes rot { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes sweep { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -90; } }
+      @keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) {
+        .wave, .orbit, .arc, .beacon { animation: none; }
+        .wave { stroke-dashoffset: 0; opacity: 1; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1200" height="320" rx="20" fill="url(#hb-bg)"/>
+  <rect width="1200" height="320" rx="20" fill="url(#hb-grid)"/>
+  <rect width="1200" height="320" rx="20" fill="url(#hb-cyan)"/>
+  <rect width="1200" height="320" rx="20" fill="url(#hb-teal)"/>
+  <rect x="1" y="1" width="1198" height="318" rx="19" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+
+  <!-- Left brand block -->
+  <g transform="translate(64, 58)">
+    <rect x="0" y="0" width="178" height="28" rx="14" fill="#0F172A" stroke="#38BDF8" stroke-opacity="0.45"/>
+    <circle class="beacon" cx="16" cy="14" r="4" fill="#10B981"/>
+    <text class="t-pill" x="28" y="18">agy-guard · v1.2.0</text>
+
+    <text class="t-title" x="0" y="84">Antigravity Guard</text>
+    <text class="t-sub" x="0" y="118">Local-first SSD wear, memory, CPU, and agent safety suite.</text>
+    <text class="t-sub" x="0" y="144">Two backends, one contract, one zero-dependency TypeScript UI.</text>
+
+    <!-- Edition pills -->
+    <g transform="translate(0, 174)">
+      <rect x="0" y="0" width="176" height="34" rx="8" fill="#111827" stroke="#334155"/>
+      <circle cx="16" cy="17" r="4" fill="#F59E0B"/>
+      <text class="t-pill" x="28" y="21">Rust + Vanilla TS</text>
+
+      <rect x="188" y="0" width="192" height="34" rx="8" fill="#111827" stroke="#334155"/>
+      <circle cx="204" cy="17" r="4" fill="#38BDF8"/>
+      <text class="t-pill" x="216" y="21">Python + Vanilla TS</text>
+
+      <rect x="392" y="0" width="166" height="34" rx="8" fill="#111827" stroke="#334155"/>
+      <circle cx="408" cy="17" r="4" fill="#2DD4BF"/>
+      <text class="t-pill" x="420" y="21">4 KiB SQLite WAL</text>
+
+      <rect x="570" y="0" width="128" height="34" rx="8" fill="#111827" stroke="#334155"/>
+      <circle cx="586" cy="17" r="4" fill="#10B981"/>
+      <text class="t-pill" x="598" y="21">Apache-2.0</text>
+    </g>
+  </g>
+
+  <!-- Right precision instrument graphic (conceptual, no fake KPIs) -->
+  <g>
+    <circle class="orbit" cx="960" cy="160" r="118" fill="none" stroke="#38BDF8" stroke-opacity="0.25" stroke-width="1.2" stroke-dasharray="4 10"/>
+    <circle cx="960" cy="160" r="94" fill="#0B111C" stroke="#1E293B" stroke-width="10"/>
+    <circle class="arc" cx="960" cy="160" r="94" fill="none" stroke="url(#hb-acc)" stroke-width="10" stroke-linecap="round" transform="rotate(-135 960 160)"/>
+    <circle cx="960" cy="160" r="70" fill="#070B12" stroke="#1E293B" stroke-width="1.5"/>
+
+    <!-- Center shield -->
+    <path d="M960 116 L992 128 V155 C992 176 978 191 960 198 C942 191 928 176 928 155 V128 Z"
+          fill="#0E1624" stroke="url(#hb-acc)" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M936 157 H946 L952 144 L959 170 L966 139 L972 157 H984"
+          fill="none" stroke="#38BDF8" stroke-opacity="0.65" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="wave" d="M936 157 H946 L952 144 L959 170 L966 139 L972 157 H984"
+          fill="none" stroke="#A5F3FC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 4 corner capability tags -->
+    <g transform="translate(768, 52)">
+      <rect width="128" height="32" rx="7" fill="#0E1522" stroke="#1E293B"/>
+      <text class="t-node" x="14" y="20">NVMe SMART</text>
+    </g>
+    <g transform="translate(1024, 52)">
+      <rect width="132" height="32" rx="7" fill="#0E1522" stroke="#1E293B"/>
+      <text class="t-node" x="14" y="20">O_TRUNC Probe</text>
+    </g>
+    <g transform="translate(768, 236)">
+      <rect width="128" height="32" rx="7" fill="#0E1522" stroke="#1E293B"/>
+      <text class="t-node" x="14" y="20">WAL &amp; DB Audit</text>
+    </g>
+    <g transform="translate(1024, 236)">
+      <rect width="132" height="32" rx="7" fill="#0E1522" stroke="#1E293B"/>
+      <text class="t-node" x="14" y="20">Safe Cycling</text>
+    </g>
+    <text class="t-lbl" x="960" y="298" text-anchor="middle">ZERO ROOT · ZERO WRITE TO TARGET DBS</text>
+  </g>
+</svg>

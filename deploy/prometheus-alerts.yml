@@ -1,0 +1,74 @@
+groups:
+  - name: agy_guard_hardware_safety
+    interval: 30s
+    rules:
+      - alert: AgyGuardNvmeCriticalWarning
+        expr: agy_guard_nvme_critical_warning > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "NVMe controller raised a critical warning flag"
+          description: "Inspect SMART Log Page 0x02 immediately and back up data."
+
+      - alert: AgyGuardNvmeMediaErrors
+        expr: increase(agy_guard_nvme_media_errors_total[15m]) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "NVMe media or data integrity errors increased"
+          description: "Drive reported new unrecovered media errors in the last 15 minutes."
+
+      - alert: AgyGuardNvmeWearHigh
+        expr: agy_guard_nvme_percentage_used >= 20
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "NVMe percentage used reached at least 20%"
+          description: "Review daily write rate and top disk writers in Antigravity Guard."
+
+      - alert: AgyGuardSustainedDiskWriteBurst
+        expr: agy_guard_disk_write_bytes_per_sec > 209715200
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Sustained disk write burst above 200 MiB/s"
+          description: "Check for background task log rewrites, SQLite WAL churn, or swap thrashing."
+
+      - alert: AgyGuardVulnerableLiveDaemon
+        expr: agy_guard_vulnerable_live_daemons > 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Unpatched Antigravity daemon still running in memory"
+          description: "Restart running sessions below language server 2.40.1 after active tasks finish."
+
+      - alert: AgyGuardLowFreeDiskSpace
+        expr: agy_guard_volume_free_pct < 10
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Mounted volume below 10% free space"
+          description: "Low free space raises SSD garbage-collection write amplification."
+
+      - alert: AgyGuardHeavySwapPressure
+        expr: (agy_guard_memory_used_bytes + agy_guard_swap_used_bytes) / agy_guard_memory_total_bytes >= 2.0 and agy_guard_memory_total_bytes > 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Combined RAM and swap exceeds 200% of physical RAM"
+          description: "Check for runaway indexing loops or leaking renderer processes."
+
+      - alert: AgyGuardSelfWriteBudgetThrottled
+        expr: agy_guard_self_write_throttled == 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Antigravity Guard paused non-critical DB flushes"
+          description: "Daily self-write budget was reached; live samples remain in the RAM ring buffer."

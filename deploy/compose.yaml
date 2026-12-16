@@ -1,0 +1,82 @@
+# Local loopback-only container deployment for Antigravity Guard.
+# Provide AGY_GUARD_TOKEN via environment or a non-committed .env file.
+# Note: `network_mode: host` with `--host 127.0.0.1` is Linux-only. On macOS
+# Docker Desktop or Podman VM, `127.0.0.1` binds inside the Linux VM and is not
+# reachable from the macOS host; for native macOS NVMe SMART (IOKit) and
+# per-process disk writes, run `./run.sh` directly on the host.
+# Note: `${HOME}/.gemini:/gemini:ro` keeps the container read-only against your
+# Antigravity directory; quarantine actions require removing `:ro` or running on
+# the host.
+
+services:
+  agy-guard-python:
+    build:
+      context: ..
+      dockerfile: deploy/Containerfile.python
+    network_mode: host
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid,nodev
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      AGY_GUARD_TOKEN: "${AGY_GUARD_TOKEN:?Set AGY_GUARD_TOKEN before starting}"
+      AGY_GUARD_VIEWER_TOKEN: "${AGY_GUARD_VIEWER_TOKEN:-}"
+      AGY_GUARD_ENV: "production"
+    volumes:
+      - agy-guard-data:/data
+      - "${HOME}/.gemini:/gemini:ro"
+    command:
+      - serve
+      - --host
+      - 127.0.0.1
+      - --port
+      - "8765"
+      - --db
+      - /data/agy-guard.db
+      - --gemini-root
+      - /gemini
+      - --require-token
+    restart: unless-stopped
+
+  # Separate volume prevents two concurrent SQLite writers if both profiles run together.
+  agy-guard-rust:
+    profiles: ["rust"]
+    build:
+      context: ..
+      dockerfile: deploy/Containerfile.rust
+    network_mode: host
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid,nodev
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      AGY_GUARD_TOKEN: "${AGY_GUARD_TOKEN:?Set AGY_GUARD_TOKEN before starting}"
+      AGY_GUARD_VIEWER_TOKEN: "${AGY_GUARD_VIEWER_TOKEN:-}"
+      AGY_GUARD_ENV: "production"
+    volumes:
+      - agy-guard-rust-data:/data
+      - "${HOME}/.gemini:/gemini:ro"
+    command:
+      - serve
+      - --host
+      - 127.0.0.1
+      - --port
+      - "8766"
+      - --web-dir
+      - /app/dist
+      - --db
+      - /data/agy-guard.db
+      - --gemini-root
+      - /gemini
+      - --require-token
+    restart: unless-stopped
+
+volumes:
+  agy-guard-data:
+  agy-guard-rust-data:

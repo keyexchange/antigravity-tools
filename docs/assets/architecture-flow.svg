@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" width="1120" height="420" role="img" aria-label="Antigravity Guard dual-edition architecture and live data flow">
+  <defs>
+    <style>
+      .bg { fill: #090D14; }
+      .panel { fill: #0F1622; stroke: #1E293B; stroke-width: 1.4; }
+      .box { fill: #141D2C; stroke: #334155; stroke-width: 1.2; }
+      .box-c { fill: #0E1F2E; stroke: #38BDF8; stroke-opacity: 0.7; stroke-width: 1.3; }
+      .box-t { fill: #0C2220; stroke: #2DD4BF; stroke-opacity: 0.7; stroke-width: 1.3; }
+      .box-g { fill: #0C2219; stroke: #10B981; stroke-opacity: 0.7; stroke-width: 1.3; }
+      .box-a { fill: #231B0C; stroke: #F59E0B; stroke-opacity: 0.7; stroke-width: 1.3; }
+      .h { font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #F1F5F9; }
+      .s { font: 400 9.6px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #94A3B8; }
+      .cap { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #64748B; letter-spacing: 0.6px; }
+      .title { font: 700 16px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #F8FAFC; }
+      .wire { fill: none; stroke: #334155; stroke-width: 2; }
+      .flow-c { fill: none; stroke: #38BDF8; stroke-width: 2.2; stroke-dasharray: 7 11; animation: dash 1.6s linear infinite; }
+      .flow-t { fill: none; stroke: #2DD4BF; stroke-width: 2.2; stroke-dasharray: 7 11; animation: dash 2.2s linear infinite; }
+      .flow-g { fill: none; stroke: #10B981; stroke-width: 2.2; stroke-dasharray: 7 11; animation: dash 3.2s linear infinite; }
+      .flow-a { fill: none; stroke: #F59E0B; stroke-width: 2; stroke-dasharray: 5 10; animation: dash 2.6s linear infinite; }
+      @keyframes dash { to { stroke-dashoffset: -36; } }
+      @media (prefers-reduced-motion: reduce) {
+        .flow-c, .flow-t, .flow-g, .flow-a { animation: none; }
+      }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1120" height="420" rx="16"/>
+  <rect x="1" y="1" width="1118" height="418" rx="15" fill="none" stroke="#1E293B"/>
+  <text class="title" x="28" y="34">System Architecture &amp; Live Data Flow</text>
+  <text class="s" x="1092" y="34" text-anchor="end">Identical OpenAPI 3.1 contract · Python 3.11+ stdlib or Rust (Axum + Tokio)</text>
+
+  <!-- Column 1: Host & Antigravity Sources -->
+  <rect class="panel" x="24" y="56" width="224" height="336" rx="12"/>
+  <text class="cap" x="40" y="80">1 · READ-ONLY SOURCES</text>
+
+  <rect class="box" x="38" y="96" width="196" height="58" rx="8"/>
+  <text class="h" x="50" y="119">NVMe &amp; Block I/O</text>
+  <text class="s" x="50" y="137">IOKit SMART · /proc/diskstats</text>
+
+  <rect class="box" x="38" y="166" width="196" height="58" rx="8"/>
+  <text class="h" x="50" y="189">CPU, RAM, Swap, Power</text>
+  <text class="s" x="50" y="207">Mach · vm_stat · /proc · sysfs</text>
+
+  <rect class="box" x="38" y="236" width="196" height="58" rx="8"/>
+  <text class="h" x="50" y="259">Per-Process I/O &amp; FDs</text>
+  <text class="s" x="50" y="277">proc_pid_rusage · /proc/pid/io</text>
+
+  <rect class="box" x="38" y="306" width="196" height="68" rx="8"/>
+  <text class="h" x="50" y="329">Antigravity Profiles</text>
+  <text class="s" x="50" y="346">task-*.log · 100B DB headers</text>
+  <text class="s" x="50" y="362">hub_*.json (token stripped)</text>
+
+  <!-- Column 2: Engine -->
+  <rect class="panel" x="296" y="56" width="256" height="336" rx="12"/>
+  <text class="cap" x="312" y="80">2 · PYTHON OR RUST ENGINE</text>
+
+  <rect class="box-c" x="310" y="96" width="228" height="74" rx="8"/>
+  <text class="h" x="324" y="120">Telemetry Collector</text>
+  <text class="s" x="324" y="138">Deltas · leak slope · E/P cores</text>
+  <text class="s" x="324" y="154">Health score · WAF &amp; TBW math</text>
+
+  <rect class="box-t" x="310" y="184" width="228" height="74" rx="8"/>
+  <text class="h" x="324" y="208">Forensic Scanner</text>
+  <text class="s" x="324" y="226">O_TRUNC probe · WAL churn</text>
+  <text class="s" x="324" y="242">Stale daemons · ignore audit</text>
+
+  <rect class="box-a" x="310" y="272" width="228" height="102" rx="8"/>
+  <text class="h" x="324" y="296">Guardrails &amp; Interlocks</text>
+  <text class="s" x="324" y="314">observe | dry_run | protect</text>
+  <text class="s" x="324" y="330">PID/UID/name blocks · cooldown</text>
+  <text class="s" x="324" y="346">Gzip quarantine + SHA-256</text>
+  <text class="s" x="324" y="362">Meeting Guard (0.75x limits)</text>
+
+  <!-- Column 3: Storage & Security -->
+  <rect class="panel" x="600" y="56" width="236" height="336" rx="12"/>
+  <text class="cap" x="616" y="80">3 · STORAGE &amp; GATEWAY</text>
+
+  <rect class="box-c" x="614" y="96" width="208" height="68" rx="8"/>
+  <text class="h" x="628" y="120">Tier 0 RAM Ring Buffer</text>
+  <text class="s" x="628" y="138">1,800 live samples · 0 B disk</text>
+  <text class="s" x="628" y="153">Instant SSE + chart scrub</text>
+
+  <rect class="box-g" x="614" y="178" width="208" height="92" rx="8"/>
+  <text class="h" x="628" y="202">SQLite 3 (4 KiB WAL)</text>
+  <text class="s" x="628" y="220">STRICT · WITHOUT ROWID</text>
+  <text class="s" x="628" y="236">Batched 300s rollup flush</text>
+  <text class="s" x="628" y="252">SHA-256 audit · 5 MiB/d cap</text>
+
+  <rect class="box" x="614" y="284" width="208" height="90" rx="8"/>
+  <text class="h" x="628" y="308">Auth &amp; HTTP/1.1 + SSE</text>
+  <text class="s" x="628" y="326">127.0.0.1 · RBAC · CSRF</text>
+  <text class="s" x="628" y="342">Host/Origin · rate limit</text>
+  <text class="s" x="628" y="358">Strict CSP · optional TLS</text>
+
+  <!-- Column 4: Consumers -->
+  <rect class="panel" x="884" y="56" width="212" height="336" rx="12"/>
+  <text class="cap" x="900" y="80">4 · CLIENTS &amp; EXPORTS</text>
+
+  <rect class="box-c" x="898" y="96" width="184" height="82" rx="8"/>
+  <text class="h" x="912" y="120">Vanilla TS Web UI</text>
+  <text class="s" x="912" y="138">9 views · 3 themes</text>
+  <text class="s" x="912" y="154">DPR Canvas · zero deps</text>
+  <text class="s" x="912" y="169">Zero innerHTML</text>
+
+  <rect class="box" x="898" y="192" width="184" height="58" rx="8"/>
+  <text class="h" x="912" y="215">CLI (12 subcommands)</text>
+  <text class="s" x="912" y="233">check · smart · scan · db</text>
+
+  <rect class="box" x="898" y="264" width="184" height="50" rx="8"/>
+  <text class="h" x="912" y="286">OpenMetrics /metrics</text>
+  <text class="s" x="912" y="302">Prometheus fleet scrape</text>
+
+  <rect class="box" x="898" y="326" width="184" height="48" rx="8"/>
+  <text class="h" x="912" y="348">Redacted Reports</text>
+  <text class="s" x="912" y="364">JSON · CSV · Markdown</text>
+
+  <!-- Animated connectors -->
+  <path class="wire" d="M234 125 H310 M234 195 C270 195 270 140 310 140 M234 265 C270 265 270 150 310 150 M234 340 C270 340 270 222 310 222"/>
+  <path class="flow-c" d="M234 125 H310 M234 195 C270 195 270 140 310 140 M234 265 C270 265 270 150 310 150"/>
+  <path class="flow-t" d="M234 340 C270 340 270 222 310 222"/>
+
+  <path class="wire" d="M538 130 H614 M538 220 H614 M538 322 C574 322 574 240 614 240"/>
+  <path class="flow-c" d="M538 130 H614"/>
+  <path class="flow-t" d="M538 220 H614"/>
+  <path class="flow-a" d="M538 322 C574 322 574 240 614 240"/>
+
+  <!-- Coalesced flush arrow inside col 3 -->
+  <path class="flow-g" d="M718 164 V178"/>
+  <path class="flow-c" d="M718 270 V284"/>
+
+  <!-- Col 3 -> Col 4 -->
+  <path class="wire" d="M822 315 C860 315 860 137 898 137 M822 330 C860 330 860 221 898 221 M822 340 C860 340 860 289 898 289 M822 352 H898"/>
+  <path class="flow-c" d="M822 315 C860 315 860 137 898 137"/>
+  <path class="flow-t" d="M822 340 C860 340 860 289 898 289"/>
+  <path class="flow-g" d="M822 352 H898"/>
+</svg>

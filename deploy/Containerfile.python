@@ -1,0 +1,27 @@
+# Antigravity Guard — Python + Vanilla TS Container (v1.2.0)
+# Author: Professor Ash (ash@keyexchange.org)
+# Zero third-party Python runtime dependencies.
+
+FROM docker.io/library/python:3.14-alpine
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    AGY_GUARD_ENV=production
+
+RUN addgroup -S agyguard && adduser -S -G agyguard -h /data agyguard
+
+WORKDIR /app
+COPY python/agy_guard /app/agy_guard
+COPY VERSION LICENSE NOTICE /app/
+
+RUN mkdir -p /data && chown -R agyguard:agyguard /data /app
+
+USER agyguard
+EXPOSE 8765
+VOLUME ["/data"]
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD python3 -B -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/healthz', timeout=2).read()"
+
+ENTRYPOINT ["python3", "-B", "-m", "agy_guard"]
+CMD ["serve", "--host", "127.0.0.1", "--port", "8765", "--web-dir", "/app/agy_guard/static", "--db", "/data/agy-guard.db", "--require-token"]

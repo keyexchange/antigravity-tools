@@ -1,0 +1,598 @@
+openapi: 3.1.0
+info:
+  title: Antigravity Guard API
+  version: 1.2.0
+  description: >
+    Shared REST, Server-Sent Events, and OpenMetrics API implemented identically
+    by the Python (agy-guard-py) and Rust (agy-guard-rs) editions of Antigravity Guard.
+  license:
+    name: Apache-2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
+  contact:
+    name: Professor Ash
+    email: ash@keyexchange.org
+servers:
+  - url: http://127.0.0.1:8765
+    description: Local loopback server (default)
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: agy_guard_session
+      description: Plain loopback HTTP session cookie (HttpOnly; SameSite=Strict; Path=/).
+    hostSessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-agy_guard_session
+      description: TLS session cookie (HttpOnly; Secure; SameSite=Strict; Path=/).
+  parameters:
+    CsrfHeader:
+      name: X-CSRF-Token
+      in: header
+      required: false
+      description: Required on all cookie-authenticated POST requests and on /api/v1/auth/login.
+      schema:
+        type: string
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error_code, message]
+      properties:
+        error_code: { type: string }
+        message: { type: string }
+    HealthzResponse:
+      type: object
+      required: [status, version, edition, uptime_sec]
+      properties:
+        status: { type: string, enum: [ok] }
+        version: { type: string }
+        edition: { type: string, enum: [python, rust] }
+        uptime_sec: { type: number }
+    AuthStatus:
+      type: object
+      required: [authenticated, role, auth_mode, tls_enabled]
+      properties:
+        authenticated: { type: boolean }
+        role: { type: [string, "null"], enum: [admin, viewer, null] }
+        auth_mode: { type: string }
+        tls_enabled: { type: boolean }
+        expires_at_ms: { type: [integer, "null"] }
+        csrf_token: { type: [string, "null"] }
+    LoginRequest:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string, minLength: 1, maxLength: 512 }
+    ProcessActionRequest:
+      type: object
+      required: [action]
+      properties:
+        action: { type: string, enum: [renice, pause, resume, term, kill] }
+        nice_delta: { type: integer, minimum: 1, maximum: 20 }
+        dry_run: { type: boolean, default: false }
+        reason: { type: string, maxLength: 500 }
+    ProbeLogRequest:
+      type: object
+      required: [path]
+      properties:
+        path: { type: string, minLength: 1, maxLength: 4096 }
+        duration_ms: { type: integer, minimum: 200, maximum: 10000, default: 3000 }
+        interval_ms: { type: integer, minimum: 5, maximum: 200, default: 20 }
+    WorkspaceAuditRequest:
+      type: object
+      required: [path]
+      properties:
+        path: { type: string, minLength: 1, maxLength: 4096 }
+    WorkspaceApplyRequest:
+      type: object
+      required: [path, target]
+      properties:
+        path: { type: string, minLength: 1, maxLength: 4096 }
+        target: { type: string, enum: [antigravityignore, geminiignore, vscode_settings] }
+        dry_run: { type: boolean, default: true }
+    RemediateRequest:
+      type: object
+      required: [kind, paths]
+      properties:
+        kind: { type: string, enum: [quarantine_task_log, quarantine_stale_daemon, quarantine_crash_log] }
+        paths:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: { type: string, maxLength: 4096 }
+        compress: { type: boolean, default: true }
+        dry_run: { type: boolean, default: true }
+        reason: { type: string, maxLength: 500 }
+    CycleRequest:
+      type: object
+      required: [pids]
+      properties:
+        pids:
+          type: array
+          minItems: 1
+          maxItems: 64
+          items: { type: integer, minimum: 1 }
+        dry_run: { type: boolean, default: true }
+        force_if_busy: { type: boolean, default: false }
+        reason: { type: string, maxLength: 500 }
+    AlertStateRequest:
+      type: object
+      required: [state]
+      properties:
+        state: { type: string, enum: [open, acknowledged, muted, resolved] }
+        mute_minutes: { type: integer, minimum: 1, maximum: 43200 }
+    StorageActionRequest:
+      type: object
+      required: [action]
+      properties:
+        action: { type: string, enum: [flush, compact, integrity_check, benchmark] }
+    AuditVerifyResponse:
+      type: object
+      required: [valid, checked_entries, head_hash, broken_seq, reason]
+      properties:
+        valid: { type: boolean }
+        checked_entries: { type: integer }
+        head_hash: { type: string }
+        broken_seq: { type: [integer, "null"] }
+        reason: { type: [string, "null"] }
+    ScanRequest:
+      type: object
+      properties:
+        include_deep_sizes: { type: boolean, default: false }
+    UpdateComponentRequest:
+      type: object
+      required: [component]
+      properties:
+        component:
+          type: string
+          enum:
+            - antigravity_desktop
+            - antigravity_ide
+            - agy_cli
+            - vscode_extension
+            - language_server
+        dry_run: { type: boolean, default: true }
+    UpdateComponentResponse:
+      type: object
+      required:
+        - ok
+        - component
+        - display_name
+        - installed
+        - installed_version
+        - fixed_version
+        - dry_run
+        - method
+        - supported
+        - outcome
+        - message
+        - command_display
+        - manual_steps
+        - docs_url
+        - warning
+        - requires_restart_of_pids
+        - exit_code
+        - output_excerpt
+        - new_version
+        - rescan_recommended
+        - audit_seq
+      properties:
+        ok: { type: boolean }
+        component: { type: string }
+        display_name: { type: string }
+        installed: { type: boolean }
+        installed_version: { type: [string, "null"] }
+        fixed_version: { type: [string, "null"] }
+        dry_run: { type: boolean }
+        method:
+          type: string
+          enum: [cli_update, vscode_cli, homebrew_cask, open_app, manual_only]
+        supported: { type: boolean }
+        outcome:
+          type: string
+          enum: [dry_run, updated, up_to_date, opened_app, manual_required, failed, timeout]
+        message: { type: string }
+        command_display:
+          type: [array, "null"]
+          items: { type: string }
+        manual_steps:
+          type: array
+          items: { type: string }
+        docs_url: { type: [string, "null"] }
+        warning: { type: [string, "null"] }
+        requires_restart_of_pids:
+          type: array
+          items: { type: integer }
+        exit_code: { type: [integer, "null"] }
+        output_excerpt: { type: string }
+        new_version: { type: [string, "null"] }
+        rescan_recommended: { type: boolean }
+        audit_seq: { type: [integer, "null"] }
+    RestoreRequest:
+      type: object
+      properties:
+        dry_run: { type: boolean, default: false }
+    PoliciesUpdateRequest:
+      type: object
+      properties:
+        guard_mode: { type: string, enum: [observe, dry_run, protect] }
+        meeting_guard: { type: boolean }
+        policies:
+          type: array
+          items:
+            type: object
+            required: [rule_id]
+            properties:
+              rule_id: { type: string }
+              enabled: { type: boolean }
+              warn_threshold: { type: number }
+              crit_threshold: { type: number }
+              action_mode: { type: string, enum: [notify, renice, pause, term] }
+              cooldown_sec: { type: integer, minimum: 0 }
+              sustain_sec: { type: integer, minimum: 0 }
+    SettingsUpdateRequest:
+      type: object
+      properties:
+        rated_tbw: { type: number, exclusiveMinimum: 0 }
+        sample_interval_sec: { type: integer, minimum: 1, maximum: 60 }
+        flush_interval_sec: { type: integer, minimum: 10, maximum: 86400 }
+        daily_write_budget_bytes: { type: integer, minimum: 1048576 }
+        guard_mode: { type: string, enum: [observe, dry_run, protect] }
+        meeting_guard: { type: boolean }
+        gemini_roots: { type: array, items: { type: string }, minItems: 1 }
+        workspace_roots: { type: array, items: { type: string }, minItems: 1 }
+        quota_cache_path: { type: [string, "null"] }
+        protected_names: { type: array, items: { type: string } }
+        retention_1m_days: { type: integer, minimum: 1 }
+        retention_1h_days: { type: integer, minimum: 1 }
+        retention_1d_days: { type: integer, minimum: 1 }
+security:
+  - bearerAuth: []
+  - sessionCookie: []
+  - hostSessionCookie: []
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Server is running
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthzResponse" }
+  /metrics:
+    get:
+      summary: Prometheus / OpenMetrics exposition
+      responses:
+        "200":
+          description: Metrics text
+          content:
+            text/plain:
+              schema: { type: string }
+        "401": { description: Unauthorized }
+  /api/v1/auth/status:
+    get:
+      summary: Current authentication status
+      security: []
+      responses:
+        "200":
+          description: Auth status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthStatus" }
+  /api/v1/auth/csrf:
+    get:
+      summary: Issue pre-authentication CSRF token
+      security: []
+      responses:
+        "200": { description: CSRF token issued }
+  /api/v1/auth/login:
+    post:
+      summary: Exchange access token for an HttpOnly session cookie
+      security: []
+      parameters: [{ $ref: "#/components/parameters/CsrfHeader" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+      responses:
+        "200": { description: Session created }
+        "401": { description: Invalid token }
+        "403": { description: Invalid CSRF token or origin }
+        "429": { description: Rate limit exceeded }
+  /api/v1/auth/logout:
+    post:
+      summary: Invalidate active session
+      parameters: [{ $ref: "#/components/parameters/CsrfHeader" }]
+      responses:
+        "200": { description: Logged out }
+  /api/v1/snapshot:
+    get:
+      summary: Latest live host and Antigravity telemetry snapshot
+      responses:
+        "200": { description: Live snapshot JSON }
+        "401": { description: Unauthorized }
+  /api/v1/stream:
+    get:
+      summary: Live Server-Sent Events telemetry stream
+      responses:
+        "200":
+          description: Event stream (snapshot, alert, heartbeat)
+          content:
+            text/event-stream:
+              schema: { type: string }
+  /api/v1/history:
+    get:
+      summary: Multi-resolution telemetry history from RAM ring and SQLite rollups
+      parameters:
+        - name: range
+          in: query
+          schema:
+            type: string
+            enum: [1m, 5m, 15m, 1h, 6h, 24h, 7d, 30d, 1y, all]
+            default: 1h
+      responses:
+        "200": { description: Historical points, SMART snapshots, and daily writers }
+  /api/v1/ssd:
+    get:
+      summary: NVMe SMART, endurance projections, volumes, and RAM-disk guidance
+      responses:
+        "200": { description: SSD detail payload }
+  /api/v1/processes:
+    get:
+      summary: Filtered, sorted process table with category and app-group rollups
+      parameters:
+        - { name: category, in: query, schema: { type: string } }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string } }
+        - { name: order, in: query, schema: { type: string, enum: [asc, desc] } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 1000 } }
+        - { name: orphans_only, in: query, schema: { type: boolean } }
+      responses:
+        "200": { description: Process list }
+  /api/v1/processes/{pid}:
+    get:
+      summary: Single-process detail, lineage, and safety interlocks
+      parameters:
+        - { name: pid, in: path, required: true, schema: { type: integer, minimum: 0 } }
+      responses:
+        "200": { description: Process detail }
+        "404": { description: Process not found }
+  /api/v1/processes/{pid}/action:
+    post:
+      summary: Apply a safety-guarded signal or priority change
+      parameters:
+        - { name: pid, in: path, required: true, schema: { type: integer, minimum: 0 } }
+        - { $ref: "#/components/parameters/CsrfHeader" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProcessActionRequest" }
+      responses:
+        "200": { description: Action executed or dry-run completed }
+        "403": { description: Blocked by safety interlock, RBAC, or CSRF }
+  /api/v1/antigravity:
+    get:
+      summary: Latest cached Antigravity forensic scan report
+      responses:
+        "200": { description: Forensic report }
+  /api/v1/antigravity/scan:
+    post:
+      summary: Trigger a fresh read-only Antigravity forensic scan
+      parameters: [{ $ref: "#/components/parameters/CsrfHeader" }]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ScanRequest" }
+      responses:
+        "200": { description: Updated forensic report }
+  /api/v1/antigravity/probe-log:
+    post:
+      summary: Run a bounded high-frequency O_TRUNC and write-amplification probe
+      parameters: [{ $ref: "#/components/parameters/CsrfHeader" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProbeLogRequest" }
+      responses:
+        "200": { description: Probe samples and truncation verdict }
+        "403": { description: Path outside allowed roots }
+  /api/v1/antigravity/update-component:
+    post:
+      summary: Preview or run an allow-listed updater for an Antigravity component
+      parameters: [{ $ref: "#/components/parameters/CsrfHeader" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateComponentRequest" }
+      responses:
+        "200":
+          description: Dry-run plan or structured update execution result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UpdateComponentResponse" }
+        "400": { description: Unknown component or invalid request body }
+        "403": { description: Admin role or CSRF token required }
+        "409": { description: Another component update is already in progress }
+  /api/v1/workspace/audit:
+    post:
+      summary: Audit a workspace for missing watcher exclusions and giant single-line files
+      parameters: [{ $ref: "#/components/parameters/CsrfHeader" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WorkspaceAuditRequest" }
+      responses:
+        "200": { description: Workspace audit report }
+  /api/v1/workspace/apply-exclusions:
+    post:
+      summary: Preview or apply recommended workspace exclusion entries (with backup)
+      parameters: [{ $ref: "#/components/parameters/CsrfHeader" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WorkspaceApplyRequest" }
+      responses:
+        "200": { description: Dry-run diff or applied backup receipt }
+  /api/v1/remediate:
+    post:
+      summary: Dry-run or quarantine inactive oversized logs or stale descriptors
+      parameters: [{ $ref: "#/components/parameters/CsrfHeader" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RemediateRequest" }
+      responses:
+        "200": { description: Per-path remediation results }
+  /api/v1/quarantine:
+    get:
+      summary: List quarantined items and SHA-256 receipts
+      responses:
+        "200": { description: Quarantine list }
+  /api/v1/quarantine/{item_id}/restore:
+    post:
+      summary: Verify SHA-256 and restore a quarantined item
+      parameters:
+        - { name: item_id, in: path, required: true, schema: { type: string } }
+        - { $ref: "#/components/parameters/CsrfHeader" }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RestoreRequest" }
+      responses:
+        "200": { description: Restore result }
+        "403": { description: Destination outside allowed roots or sensitive }
+        "404": { description: Quarantine item not found }
+        "409": { description: Destination already exists }
+  /api/v1/cycle/preflight:
+    post:
+      summary: Evaluate safety checks before cycling one or more processes
+      parameters: [{ $ref: "#/components/parameters/CsrfHeader" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CycleRequest" }
+      responses:
+        "200": { description: Per-PID preflight plan }
+  /api/v1/cycle/execute:
+    post:
+      summary: Gracefully cycle eligible processes with audit receipt
+      parameters: [{ $ref: "#/components/parameters/CsrfHeader" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CycleRequest" }
+      responses:
+        "200": { description: Per-PID cycle result }
+  /api/v1/alerts:
+    get:
+      summary: List active and historical alerts
+      parameters:
+        - { name: state, in: query, schema: { type: string, enum: [open, acknowledged, muted, resolved] } }
+        - { name: severity, in: query, schema: { type: string, enum: [info, warning, critical] } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 200 } }
+      responses:
+        "200": { description: Alerts and state counts }
+  /api/v1/alerts/{alert_id}/state:
+    post:
+      summary: Transition alert state
+      parameters:
+        - { name: alert_id, in: path, required: true, schema: { type: string } }
+        - { $ref: "#/components/parameters/CsrfHeader" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AlertStateRequest" }
+      responses:
+        "200": { description: Updated alert }
+  /api/v1/policies:
+    get:
+      summary: Read guardrail mode and threshold policies
+      responses:
+        "200": { description: Policy configuration }
+    post:
+      summary: Update guardrail mode and threshold policies
+      parameters: [{ $ref: "#/components/parameters/CsrfHeader" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PoliciesUpdateRequest" }
+      responses:
+        "200": { description: Updated policy configuration }
+        "400": { description: Invalid policy field or threshold }
+  /api/v1/audit:
+    get:
+      summary: Read tamper-evident audit ledger entries
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 200 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        "200": { description: Audit entries }
+  /api/v1/audit/verify:
+    get:
+      summary: Verify SHA-256 hash chain across all audit entries
+      responses:
+        "200":
+          description: Verification verdict
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuditVerifyResponse" }
+  /api/v1/storage:
+    get:
+      summary: Inspect persistence engine tiers, PRAGMAs, and self-write budget
+      responses:
+        "200": { description: Storage telemetry }
+  /api/v1/storage/action:
+    post:
+      summary: Flush, incrementally compact, check integrity, or benchmark storage
+      parameters: [{ $ref: "#/components/parameters/CsrfHeader" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StorageActionRequest" }
+      responses:
+        "200": { description: Action result }
+  /api/v1/settings:
+    get:
+      summary: Read runtime settings
+      responses:
+        "200": { description: Settings }
+    post:
+      summary: Update runtime settings (diff-only persistence)
+      parameters: [{ $ref: "#/components/parameters/CsrfHeader" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SettingsUpdateRequest" }
+      responses:
+        "200": { description: Updated settings }
+        "400": { description: Invalid setting value or sensitive path }
+  /api/v1/export:
+    get:
+      summary: Export a redacted diagnostic bundle (JSON, CSV, or Markdown)
+      parameters:
+        - { name: format, in: query, schema: { type: string, enum: [json, csv, markdown], default: json } }
+        - { name: redact, in: query, schema: { type: boolean, default: true } }
+      responses:
+        "200": { description: Downloadable report }

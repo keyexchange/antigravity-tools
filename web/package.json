@@ -1,0 +1,21 @@
+{
+  "name": "antigravity-guard-web",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Zero-dependency Vanilla TypeScript frontend for Antigravity Guard",
+  "license": "Apache-2.0",
+  "author": "Professor Ash (ash@keyexchange.org)",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include='dist/js/**/*.js' --test-coverage-include-all tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3"
+  },
+  "engines": {
+    "node": ">=26.7.0"
+  }
+}

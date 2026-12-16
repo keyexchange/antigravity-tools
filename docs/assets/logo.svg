@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Antigravity Guard logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#070A0F"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#2DD4BF"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="50%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .ring { transform-origin: 64px 64px; animation: spin 18s linear infinite; }
+      .pulse { stroke-dasharray: 96; stroke-dashoffset: 96; animation: trace 3.2s ease-in-out infinite; }
+      .dot { animation: blink 3.2s ease-in-out infinite; }
+      @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes trace {
+        0% { stroke-dashoffset: 96; opacity: 0.35; }
+        45% { stroke-dashoffset: 0; opacity: 1; }
+        80% { stroke-dashoffset: 0; opacity: 1; }
+        100% { stroke-dashoffset: -96; opacity: 0.35; }
+      }
+      @keyframes blink {
+        0%, 100% { opacity: 0.5; }
+        50% { opacity: 1; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ring, .pulse, .dot { animation: none; }
+        .pulse { stroke-dashoffset: 0; opacity: 1; }
+      }
+    </style>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)" stroke="#1E293B" stroke-width="2"/>
+  <circle cx="64" cy="64" r="52" fill="url(#glow)"/>
+  <circle class="ring" cx="64" cy="64" r="49" fill="none" stroke="#38BDF8" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="6 10"/>
+  <path d="M64 20 L98 33 V61 C98 83 83.5 99.5 64 107 C44.5 99.5 30 83 30 61 V33 Z"
+        fill="#0B111C" stroke="url(#shield)" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M64 29 L90 39 V60 C90 77.5 78.8 90.8 64 97.2 C49.2 90.8 38 77.5 38 60 V39 Z"
+        fill="none" stroke="#38BDF8" stroke-opacity="0.18" stroke-width="1.2"/>
+  <!-- NVMe die contact pads -->
+  <g fill="#334155">
+    <rect x="50" y="80" width="5" height="6" rx="1"/>
+    <rect x="58" y="80" width="5" height="6" rx="1"/>
+    <rect x="66" y="80" width="5" height="6" rx="1"/>
+    <rect x="74" y="80" width="5" height="6" rx="1"/>
+  </g>
+  <!-- Telemetry waveform -->
+  <path d="M40 62 H50 L55 50 L62 73 L69 44 L75 62 H88"
+        fill="none" stroke="url(#shield)" stroke-opacity="0.7" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="pulse" d="M40 62 H50 L55 50 L62 73 L69 44 L75 62 H88"
+        fill="none" stroke="#A5F3FC" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle class="dot" cx="69" cy="44" r="3" fill="#2DD4BF"/>
+</svg>

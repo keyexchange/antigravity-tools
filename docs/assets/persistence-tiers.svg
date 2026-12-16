@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 310" width="1080" height="310" role="img" aria-label="Four-tier write-coalesced persistence architecture">
+  <defs>
+    <style>
+      .title { font: 700 16px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #F8FAFC; }
+      .sub { font: 400 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #94A3B8; }
+      .h { font: 700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #F1F5F9; }
+      .tag { font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .b { font: 400 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #CBD5E1; }
+      .m { font: 500 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #94A3B8; }
+      .m-light { font: 500 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #E2E8F0; }
+      .m-amber { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #FBBF24; }
+      .arrow { fill: none; stroke: #38BDF8; stroke-width: 2.2; stroke-dasharray: 6 8; animation: move 1.8s linear infinite; }
+      .arrow-g { fill: none; stroke: #10B981; stroke-width: 2.2; stroke-dasharray: 6 8; animation: move 2.8s linear infinite; }
+      @keyframes move { to { stroke-dashoffset: -28; } }
+      @media (prefers-reduced-motion: reduce) { .arrow, .arrow-g { animation: none; } }
+    </style>
+  </defs>
+
+  <rect width="1080" height="310" rx="16" fill="#090D14" stroke="#1E293B"/>
+  <text class="title" x="28" y="34">Four-Tier Persistence &amp; Self-Write-Budget Governor</text>
+  <text class="sub" x="1052" y="34" text-anchor="end">Shared SQLite 3 schema (user_version = 1) · Default cap: 5 MiB/day</text>
+
+  <!-- Tier 0 -->
+  <rect x="28" y="64" width="224" height="164" rx="12" fill="#0D1E2E" stroke="#38BDF8" stroke-opacity="0.75"/>
+  <text class="tag" x="44" y="88" fill="#38BDF8">TIER 0 · RAM ONLY</text>
+  <text class="h" x="44" y="112">Live Ring Buffer</text>
+  <text class="b" x="44" y="136">1–2 s samples · 1,800 slots</text>
+  <text class="b" x="44" y="156">Powers 1m / 5m / 15m / 1h</text>
+  <text class="m" x="44" y="186">SSD writes: 0 bytes</text>
+  <text class="m" x="44" y="206">Pending 1m buckets in RAM</text>
+
+  <!-- Tier 1 -->
+  <rect x="292" y="64" width="224" height="164" rx="12" fill="#0C2120" stroke="#2DD4BF" stroke-opacity="0.75"/>
+  <text class="tag" x="308" y="88" fill="#2DD4BF">TIER 1 · WARM</text>
+  <text class="h" x="308" y="112">rollups_1m</text>
+  <text class="b" x="308" y="136">1-minute avg / max / delta</text>
+  <text class="b" x="308" y="156">Retention: 7 days (10,080 max)</text>
+  <text class="m" x="308" y="186">Flushed every 300 s (1 tx)</text>
+  <text class="m" x="308" y="206">STRICT · WITHOUT ROWID</text>
+
+  <!-- Tier 2 -->
+  <rect x="556" y="64" width="224" height="164" rx="12" fill="#0C2118" stroke="#10B981" stroke-opacity="0.75"/>
+  <text class="tag" x="572" y="88" fill="#10B981">TIER 2 · COOL</text>
+  <text class="h" x="572" y="112">rollups_1h</text>
+  <text class="b" x="572" y="136">1-hour folded aggregates</text>
+  <text class="b" x="572" y="156">Retention: 365 days (8,760 max)</text>
+  <text class="m" x="572" y="186">Powers 30d &amp; 1y charts</text>
+  <text class="m" x="572" y="206">Zero secondary indexes</text>
+
+  <!-- Tier 3 -->
+  <rect x="820" y="64" width="232" height="164" rx="12" fill="#141C2B" stroke="#64748B" stroke-opacity="0.8"/>
+  <text class="tag" x="836" y="88" fill="#CBD5E1">TIER 3 · COLD (10 YR)</text>
+  <text class="h" x="836" y="112">rollups_1d + SMART</text>
+  <text class="b" x="836" y="136">Daily rollups &amp; top writers</text>
+  <text class="b" x="836" y="156">Delta-suppressed NVMe log</text>
+  <text class="m" x="836" y="186">Retention: 3,650 days</text>
+  <text class="m" x="836" y="206">Survives reboots &amp; upgrades</text>
+
+  <!-- Connectors -->
+  <path class="arrow" d="M252 146 H292"/>
+  <path class="arrow-g" d="M516 146 H556"/>
+  <path class="arrow-g" d="M780 146 H820"/>
+
+  <!-- Bottom ledger bar -->
+  <rect x="28" y="248" width="1024" height="40" rx="9" fill="#111827" stroke="#334155"/>
+  <text class="m-light" x="48" y="272">Immediate-flush tables: alerts (deduped) · policies &amp; settings (diff-only) · quarantine_items · audit_log (SHA-256 chain)</text>
+  <text class="m-amber" x="1032" y="272" text-anchor="end">--memory = 0 B disk</text>
+</svg>
