@@ -1070,7 +1070,7 @@ impl PlatformProbe for MacOsProbe {
                 .runner
                 .run(
                     "/usr/sbin/ioreg",
-                    &["-r", "-c", "IOBlockStorageDriver", "-d", "1"],
+                    &["-r", "-c", "IOBlockStorageDriver", "-d", "2"],
                 )
                 .unwrap_or_default(),
         );

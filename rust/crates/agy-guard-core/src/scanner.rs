@@ -6,8 +6,8 @@
 
 use crate::config::{
     compare_semver, expand_tilde, home_dir, is_sensitive_path, load_advisories, now_ms,
-    resolve_path_for_check, sha256_hex, system_time_to_ms, FIXED_CLI_VERSION, FIXED_LS_VERSION,
-    HEAVY_BUILD_DIRS, RECOMMENDED_IGNORE_PATTERNS,
+    resolve_path_for_check, sha256_hex, system_time_to_ms, FIXED_CLI_VERSION, FIXED_IDE_VERSION,
+    FIXED_LS_VERSION, HEAVY_BUILD_DIRS, RECOMMENDED_IGNORE_PATTERNS,
 };
 use crate::models::{
     AgySummary, AntigravityReport, ComponentVersion, CrashLogItem, DaemonInfo, DuplicateItem,
@@ -84,15 +84,23 @@ impl VersionSearchPaths {
     pub fn system_defaults() -> Self {
         let mut desktop = vec![
             PathBuf::from("/Applications/Antigravity.app/Contents/Info.plist"),
+            PathBuf::from("/Applications/Antigravity IDE.app/Contents/Info.plist"),
             PathBuf::from("/usr/share/antigravity/resources/app/package.json"),
             PathBuf::from("/opt/Antigravity/resources/app/package.json"),
         ];
         let mut ls = vec![
+            PathBuf::from("/Applications/Antigravity.app/Contents/Resources/bin/language_server"),
             PathBuf::from(
                 "/Applications/Antigravity.app/Contents/Resources/app/extensions/antigravity/bin/language_server_macos_arm",
             ),
             PathBuf::from(
                 "/Applications/Antigravity.app/Contents/Resources/app/extensions/antigravity/bin/language_server_macos_x64",
+            ),
+            PathBuf::from(
+                "/Applications/Antigravity IDE.app/Contents/Resources/bin/language_server",
+            ),
+            PathBuf::from(
+                "/Applications/Antigravity IDE.app/Contents/Resources/app/extensions/antigravity/bin/language_server_macos_arm",
             ),
             PathBuf::from(
                 "/usr/share/antigravity/resources/app/extensions/antigravity/bin/language_server_linux_x64",
@@ -106,8 +114,10 @@ impl VersionSearchPaths {
         let mut ext = Vec::new();
         if let Some(h) = home_dir() {
             desktop.push(h.join("Applications/Antigravity.app/Contents/Info.plist"));
+            desktop.push(h.join("Applications/Antigravity IDE.app/Contents/Info.plist"));
             ls.push(h.join(".antigravity/bin/language_server"));
-            cli.insert(0, h.join(".local/bin/agy"));
+            cli.insert(0, h.join(".gemini/bin/agy"));
+            cli.insert(1, h.join(".local/bin/agy"));
             cli.push(h.join(".antigravity/bin/agy"));
             ext.push(h.join(".vscode/extensions"));
             ext.push(h.join(".vscode-insiders/extensions"));
@@ -254,15 +264,54 @@ fn version_status(ver: Option<&str>, fixed: Option<&str>, affected_max: Option<&
     "check_daemon".to_string()
 }
 
+fn desktop_fixed_version_for_path(path: &Path) -> &'static str {
+    let s = path.to_string_lossy();
+    if s.contains("Antigravity IDE.app") {
+        FIXED_IDE_VERSION
+    } else {
+        FIXED_LS_VERSION
+    }
+}
+
+fn bundle_manifest_for_binary(bin_path: &Path) -> Option<PathBuf> {
+    for anc in bin_path.ancestors() {
+        if anc.extension().and_then(|e| e.to_str()) == Some("app") {
+            let plist = anc.join("Contents").join("Info.plist");
+            if plist.is_file() {
+                return Some(plist);
+            }
+        }
+    }
+    None
+}
+
 fn detect_versions(paths: &VersionSearchPaths, roots: &[String]) -> Vec<ComponentVersion> {
     let mut out = Vec::new();
 
-    // 1. Antigravity Desktop
-    let desktop_hit = paths.desktop_manifests.iter().find(|p| p.is_file());
+    // 1. Antigravity Desktop / IDE — evaluate each bundle against its own release track
+    // (`Antigravity.app` hub >= 2.40.1 vs `Antigravity IDE.app` ide >= 2.10.0), preferring
+    // to surface any vulnerable install if multiple bundles coexist.
+    let installed_desktops: Vec<&PathBuf> = paths
+        .desktop_manifests
+        .iter()
+        .filter(|p| p.is_file())
+        .collect();
+    let desktop_hit = installed_desktops
+        .iter()
+        .copied()
+        .find(|p| {
+            let v = read_manifest_version(p);
+            let fixed = desktop_fixed_version_for_path(p);
+            version_status(v.as_deref(), Some(fixed), None) == "vulnerable"
+        })
+        .or_else(|| installed_desktops.first().copied());
+    let desktop_fixed = desktop_hit
+        .map(|p| desktop_fixed_version_for_path(p))
+        .unwrap_or(FIXED_LS_VERSION);
     let desktop_ver = desktop_hit.and_then(|p| read_manifest_version(p));
     let desktop_meta = desktop_hit.and_then(|p| fs::metadata(p).ok());
     let desktop_status = if desktop_hit.is_some() {
-        version_status(desktop_ver.as_deref(), Some(FIXED_LS_VERSION), None)
+        version_status(desktop_ver.as_deref(), Some(desktop_fixed), None)
     } else {
         "not_installed".to_string()
     };
@@ -272,7 +321,7 @@ fn detect_versions(paths: &VersionSearchPaths, roots: &[String]) -> Vec<Componen
         installed: desktop_hit.is_some(),
         version: desktop_ver.clone(),
         path: desktop_hit.map(|p| p.to_string_lossy().into_owned()),
-        fixed_version: Some(FIXED_LS_VERSION.to_string()),
+        fixed_version: Some(desktop_fixed.to_string()),
         advisory_ids: if desktop_status == "vulnerable" {
             vec![
                 "AGY-ADV-2026-001".to_string(),
@@ -293,17 +342,25 @@ fn detect_versions(paths: &VersionSearchPaths, roots: &[String]) -> Vec<Componen
         binary_inode: desktop_meta.as_ref().map(MetadataExt::ino),
     });
 
-    // 2. Language Server binary (shares desktop version when bundled)
+    // 2. Language Server binary (read version from its enclosing .app bundle when possible)
     let ls_hit = paths.ls_binaries.iter().find(|p| p.is_file());
     let ls_meta = ls_hit.and_then(|p| fs::metadata(p).ok());
+    let ls_bundle_plist = ls_hit.and_then(|p| bundle_manifest_for_binary(p));
+    let ls_fixed = ls_bundle_plist
+        .as_deref()
+        .map(desktop_fixed_version_for_path)
+        .unwrap_or(desktop_fixed);
     let ls_ver = if ls_hit.is_some() {
-        desktop_ver.clone()
+        ls_bundle_plist
+            .as_deref()
+            .and_then(read_manifest_version)
+            .or_else(|| desktop_ver.clone())
     } else {
         None
     };
     let ls_status = if ls_hit.is_some() {
         if ls_ver.is_some() {
-            version_status(ls_ver.as_deref(), Some(FIXED_LS_VERSION), None)
+            version_status(ls_ver.as_deref(), Some(ls_fixed), None)
         } else {
             "check_daemon".to_string()
         }
@@ -316,7 +373,7 @@ fn detect_versions(paths: &VersionSearchPaths, roots: &[String]) -> Vec<Componen
         installed: ls_hit.is_some(),
         version: ls_ver,
         path: ls_hit.map(|p| p.to_string_lossy().into_owned()),
-        fixed_version: Some(FIXED_LS_VERSION.to_string()),
+        fixed_version: Some(ls_fixed.to_string()),
         advisory_ids: if ls_status == "vulnerable" {
             vec![
                 "AGY-ADV-2026-001".to_string(),

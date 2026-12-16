@@ -27,6 +27,9 @@ pub const DEFAULT_RATED_TBW: u64 = 300;
 /// Fixed version for Antigravity Desktop and language server (`AGY-ADV-2026-001`).
 pub const FIXED_LS_VERSION: &str = "2.40.1";
 
+/// Fixed version for standalone Antigravity IDE (`ide` release track, bundling `agy` ext >= 1.14.0).
+pub const FIXED_IDE_VERSION: &str = "2.10.0";
+
 /// Fixed version for Antigravity CLI (`AGY-ADV-2026-001`).
 pub const FIXED_CLI_VERSION: &str = "1.5.31";
 

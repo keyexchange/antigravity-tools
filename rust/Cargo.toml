@@ -19,7 +19,7 @@ edition = "2021"
 license = "Apache-2.0"
 rust-version = "1.98"
 authors = ["Professor Ash <ash@keyexchange.org>"]
-repository = "https://github.com/amozano/antigravity-tools"
+repository = "https://github.com/keyexchange/antigravity-tools"
 
 [workspace.dependencies]
 agy-guard-darwin = { path = "crates/agy-guard-darwin", version = "1.2.0" }

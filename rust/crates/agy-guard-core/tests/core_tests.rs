@@ -427,6 +427,16 @@ fn nvme_and_macos_parsers() {
     assert_eq!(bs.write_bytes, 2000);
     assert_eq!(bs.write_errors, 2);
 
+    let bs_multi = parse_ioreg_block_stats(
+        "+-o IOBlockStorageDriver <class IOBlockStorageDriver>\n\
+         \"Statistics\" = {\"Bytes (Read)\"=5000,\"Bytes (Write)\"=6000,\"Operations (Read)\"=10,\"Operations (Write)\"=20}\n\
+         +-o APPLE SSD AP1024Z Media <class IOMedia>\n\
+         +-o IOBlockStorageDriver <class IOBlockStorageDriver>\n\
+         \"Statistics\" = {\"Bytes (Read)\"=500000,\"Bytes (Write)\"=900000,\"Operations (Read)\"=99,\"Operations (Write)\"=99}\n\
+         +-o SABRENT Media <class IOMedia>\n",
+    );
+    assert_eq!(bs_multi.write_bytes, 6000);
+
     assert!(!parse_ioreg_battery("nothing").present);
     let bat = parse_ioreg_battery(
         "+-o AppleSmartBattery\n\
@@ -1183,6 +1193,68 @@ fn scanner_probe_and_workspace_audit() {
     let ser = serde_json::to_string(&rep).unwrap();
     assert!(!ser.contains("SUPER_SECRET_DROP_ME"));
     assert!(!ser.contains("csrfToken"));
+
+    // Dual-bundle track check: Antigravity.app (hub >= 2.40.1) + Antigravity IDE.app (ide >= 2.10.0)
+    let app_plist = vdir.join("Antigravity.app/Contents/Info.plist");
+    let ide_plist = vdir.join("Antigravity IDE.app/Contents/Info.plist");
+    let app_ls = vdir.join("Antigravity.app/Contents/Resources/bin/language_server");
+    fs::create_dir_all(app_plist.parent().unwrap()).unwrap();
+    fs::create_dir_all(ide_plist.parent().unwrap()).unwrap();
+    fs::create_dir_all(app_ls.parent().unwrap()).unwrap();
+    fs::write(
+        &app_plist,
+        "<plist><dict><key>CFBundleShortVersionString</key><string>2.41.1</string></dict></plist>",
+    )
+    .unwrap();
+    fs::write(
+        &ide_plist,
+        "<plist><dict><key>CFBundleShortVersionString</key><string>2.10.0</string></dict></plist>",
+    )
+    .unwrap();
+    fs::write(&app_ls, "ls").unwrap();
+    let vp_dual = VersionSearchPaths {
+        desktop_manifests: vec![app_plist.clone(), ide_plist.clone()],
+        ls_binaries: vec![app_ls.clone()],
+        cli_binaries: vec![],
+        vscode_ext_dirs: vec![],
+        cli_version_override: None,
+    };
+    let rep_dual = scan_antigravity(
+        &ScanOptions {
+            roots: &[],
+            include_deep_sizes: false,
+            quota_cache_path: None,
+            processes: &[],
+            version_paths: Some(&vp_dual),
+            now_ms: now,
+        },
+        &mut ScannerState::default(),
+        &|_| false,
+    );
+    assert_eq!(rep_dual.versions[0].status, "patched");
+    assert_eq!(rep_dual.versions[1].status, "patched");
+    assert_eq!(rep_dual.versions[1].version.as_deref(), Some("2.41.1"));
+
+    fs::write(
+        &ide_plist,
+        "<plist><dict><key>CFBundleShortVersionString</key><string>2.9.0</string></dict></plist>",
+    )
+    .unwrap();
+    let rep_old_ide = scan_antigravity(
+        &ScanOptions {
+            roots: &[],
+            include_deep_sizes: false,
+            quota_cache_path: None,
+            processes: &[],
+            version_paths: Some(&vp_dual),
+            now_ms: now,
+        },
+        &mut ScannerState::default(),
+        &|_| false,
+    );
+    assert_eq!(rep_old_ide.versions[0].status, "vulnerable");
+    assert_eq!(rep_old_ide.versions[0].version.as_deref(), Some("2.9.0"));
+    assert_eq!(rep_old_ide.versions[1].status, "patched");
     assert!(rep
         .daemons
         .iter()

@@ -485,7 +485,23 @@ impl PolicyEvaluator {
                     rule.label, rule.unit
                 ),
             };
-            let hint = "Review the top writers and active Antigravity tasks, then pause, renice, or cycle runaway processes if needed.";
+            let hint = match rule.rule_id.as_str() {
+                "ssd_write_rate_mibs" => "Inspect top disk writers and check for active background task log rewrites.",
+                "ssd_daily_write_gib" => "Review daily per-app write attribution and restart any outdated Antigravity daemons.",
+                "ssd_wear_pct" => "Back up important data and reduce sustained write amplification.",
+                "ssd_temp_c" => "Improve laptop airflow and pause sustained heavy disk or build workloads.",
+                "disk_free_pct" => "Free disk space above 20% to reduce SSD garbage-collection write amplification.",
+                "mem_swap_ratio_pct" => "Close heavy browser tabs, VMs, or unused agent sessions to lower swap pressure.",
+                "swap_used_gib" => "Reduce memory footprint of top processes to avoid SSD wear from swapping.",
+                "swapout_rate_mibs" => "Identify rapidly growing processes and pause or close idle workloads.",
+                "proc_footprint_gib" => "Check the process for a memory leak and gracefully restart it when idle.",
+                "proc_write_rate_mibs" => "Inspect the process command line and verify whether it is rewriting a large log.",
+                "cpu_total_pct" => "Check top CPU consumers for runaway indexing loops or stalled builds.",
+                "task_log_size_mib" => "Stop verbose background commands and quarantine inactive oversized task logs.",
+                "wal_ratio" => "Check for uncheckpointed SQLite WAL growth and upgrade past 2.40.1.",
+                "fd_used_pct" => "Inspect processes holding many open file descriptors and restart leaked helpers.",
+                _ => "Review the top writers and active Antigravity tasks, then pause, renice, or cycle runaway processes if needed.",
+            };
             let evidence = json!({
                 "observed": (val * 100.0).round() / 100.0,
                 "warn_threshold": warn,

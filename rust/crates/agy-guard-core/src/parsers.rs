@@ -368,23 +368,54 @@ pub struct DiskIoCounters {
     pub write_errors: u64,
 }
 
-/// Parse `ioreg -r -c IOBlockStorageDriver -d 1` and pick the primary (highest-activity)
-/// block driver statistics block (skipping zero-write disk images/SDXC readers).
+/// Parse `ioreg -r -c IOBlockStorageDriver -d 2` and pick the internal boot NVMe
+/// (`APPLE SSD`) block driver statistics, ignoring disk images, SDXC readers, and
+/// higher-byte external USB/Thunderbolt drives when an internal Apple SSD is present.
 pub fn parse_ioreg_block_stats(text: &str) -> DiskIoCounters {
+    let parse_stats_line = |line: &str| DiskIoCounters {
+        read_bytes: extract_ioreg_u64_any(line, "Bytes (Read)").unwrap_or(0),
+        write_bytes: extract_ioreg_u64_any(line, "Bytes (Write)").unwrap_or(0),
+        read_ops: extract_ioreg_u64_any(line, "Operations (Read)").unwrap_or(0),
+        write_ops: extract_ioreg_u64_any(line, "Operations (Write)").unwrap_or(0),
+        read_errors: extract_ioreg_u64_any(line, "Errors (Read)").unwrap_or(0),
+        write_errors: extract_ioreg_u64_any(line, "Errors (Write)").unwrap_or(0),
+    };
+
+    if text.contains("+-o IOBlockStorageDriver") {
+        let mut best = DiskIoCounters::default();
+        let mut best_key = (0u8, 0u64);
+        for section in text.split("+-o IOBlockStorageDriver").skip(1) {
+            let sec_low = section.to_ascii_lowercase();
+            let tier: u8 = if sec_low.contains("apple ssd") {
+                3
+            } else if sec_low.contains("disk image") || sec_low.contains("sdxc reader") {
+                1
+            } else {
+                2
+            };
+            for line in section.lines() {
+                if !line.contains("\"Statistics\"") {
+                    continue;
+                }
+                let cur = parse_stats_line(line);
+                let total = cur.read_bytes.saturating_add(cur.write_bytes);
+                let key = (tier, total);
+                if key >= best_key {
+                    best_key = key;
+                    best = cur;
+                }
+            }
+        }
+        return best;
+    }
+
     let mut best = DiskIoCounters::default();
     let mut best_total = 0u64;
     for line in text.lines() {
         if !line.contains("\"Statistics\"") {
             continue;
         }
-        let cur = DiskIoCounters {
-            read_bytes: extract_ioreg_u64_any(line, "Bytes (Read)").unwrap_or(0),
-            write_bytes: extract_ioreg_u64_any(line, "Bytes (Write)").unwrap_or(0),
-            read_ops: extract_ioreg_u64_any(line, "Operations (Read)").unwrap_or(0),
-            write_ops: extract_ioreg_u64_any(line, "Operations (Write)").unwrap_or(0),
-            read_errors: extract_ioreg_u64_any(line, "Errors (Read)").unwrap_or(0),
-            write_errors: extract_ioreg_u64_any(line, "Errors (Write)").unwrap_or(0),
-        };
+        let cur = parse_stats_line(line);
         let total = cur.read_bytes.saturating_add(cur.write_bytes);
         if total >= best_total {
             best_total = total;
